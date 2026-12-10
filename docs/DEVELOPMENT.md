@@ -120,6 +120,7 @@ just verify
 #### VSCode
 
 1. Install [Checkstyle For Java](https://marketplace.visualstudio.com/items?itemName=shengchen.vscode-checkstyle)
+
 2. Open workspace settings - settings.json (for example with Ctrl+Shift+P → Preferences: Workspace Settings (JSON)) and add:
 
    ```json
@@ -263,6 +264,7 @@ just lint-all
 If any checks fail in the CI pipeline:
 
 1. Review the CI error logs
+
 2. Run checks locally to reproduce the issues:
 
    ```shell
@@ -276,7 +278,9 @@ If any checks fail in the CI pipeline:
    ```
 
 4. Make necessary manual fixes
+
 5. Update your Pull Request
+
 6. Verify all checks pass in the updated PR
 
 ## The Release Workflow
