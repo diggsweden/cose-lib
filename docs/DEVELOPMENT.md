@@ -287,8 +287,11 @@ Releases to Maven Central can be done via CI or locally.
 
 1. **For CI releases**:
    - Push access to the repository (ability to push tags)
-   - For production releases: Your GitHub username in AUTHORIZED_RELEASE_DEVELOPERS list
-   - For SNAPSHOT releases: Any contributor with tag push access
+   - For production releases: A signing key listed in the committed signer
+     allowlist (`.forge-ci/allowed_gpg_keys.asc` for GPG or
+     `.forge-ci/allowed_signers` for SSH); the release refuses a release
+     request signed by any other key
+   - For SNAPSHOT releases: Any contributor who can run workflows
 
 2. **For local releases only**:
    - Valid GPG key pair for signing artifacts
@@ -299,29 +302,25 @@ Releases to Maven Central can be done via CI or locally.
 
 1. **For SNAPSHOT releases**:
 
-   ```shell
-   # Tag with -SNAPSHOT suffix (use -f to force if tag already exists)
-   git tag -sf v0.0.3-SNAPSHOT -m 'v0.0.3-SNAPSHOT'
-   # Push the tag to trigger the CI workflow (use -f to force update on remote)
-   git push -f origin tag v0.0.3-SNAPSHOT
-   ```
-
-   > **NOTE**: Always use the same SNAPSHOT tag version until ready for a production release.
+   Run the Release Snapshot Workflow by hand from the Actions tab, on the
+   branch to snapshot. It needs no tag.
 
 2. **For Production releases**:
 
    ```shell
-   # Tag with the desired version (no SNAPSHOT suffix)
-   git tag -s v1.0.0 -m 'v1.0.0'
+   # Request the desired version with a signed release request tag
+   git tag -s release-request/v1.0.0 -m 'Release v1.0.0'
    # Push the tag to trigger the CI workflow
-   git push origin tag v1.0.0
+   git push origin release-request/v1.0.0
    ```
 
-   > **NOTE**: The tag version will be used in the POM file.
+   > **NOTE**: The requested version is set in the POM file, and the
+   > workflow creates the tag `v1.0.0`.
 
 3. **Monitor the workflow** in GitHub Actions to ensure successful completion.
 
-   > **NOTE**: If the workflow fails due to authorization issues, contact the repository administrator to add your GitHub username to the AUTHORIZED_RELEASE_DEVELOPERS list.
+   > **NOTE**: If the workflow refuses the release request signer, ask the
+   > repository administrator to add your signing key to the signer allowlist.
 
 ### Local Release Process
 
@@ -340,6 +339,7 @@ Releases to Maven Central can be done via CI or locally.
 
 ### Troubleshooting
 
-- For CI failures: Check "jreleaser-logs" artifact for detailed error information
-- For authorization issues: Verify your GitHub username is in AUTHORIZED_RELEASE_DEVELOPERS
+- For CI failures: Check the log of the failed job in GitHub Actions
+- For authorization issues: Verify that the key you signed the release request
+  tag with is in the signer allowlist
 - For GPG problems: Ensure your key is correctly configured in your environment

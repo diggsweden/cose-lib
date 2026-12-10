@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2025 Digg - Agency for Digital Government
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Development snapshot of cose-lib: Forge CI's snapshot orchestrator builds
+# the library with its sources and javadoc and publishes the -SNAPSHOT
+# version to Maven Central's snapshot repository, without a release, a tag
+# or a change to the branch. The route refuses a version that is not a
+# snapshot.
+name: Release Snapshot Workflow
+
+on:
+  # A manual run snapshots the branch it is started from.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snapshot-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  snapshot-release:
+    uses: diggsweden/forge-ci/.github/workflows/release-snapshot-orchestrator.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    secrets:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+    with:
+      branch: ${{ github.ref_name }}
+      publish-maven-snapshots: true
+      # Runtime images are pinned to the same Forge CI release.
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base@sha256:a76ffe677601fcd1c9ff5efca146e141b5394ffe33de7d316f5e6fd1a773b23b # v0.96.4
+      canonical-builder-image: ghcr.io/diggsweden/forge-ci-runtime-go-1.27@sha256:666d5081ff6de197fdf9ca4fc316a849ec22b5f9823833dc271de8a61cad8b09 # v0.96.4
+      runtime-image-full: ghcr.io/diggsweden/forge-ci-runtime@sha256:9cfbbc60fc9037597afa1a5160f1114c3ddec8139ec6845e597cc1cedf56d5e4 # v0.96.4
+      runtime-image-java: ghcr.io/diggsweden/forge-ci-runtime-java-25@sha256:6837eaa51fa9300cd7735063362f93af98524a488931a8b40395be90425deadf # v0.96.4
